@@ -1,7 +1,6 @@
 """Build public, language-aware previews without sharing private URLs."""
 from django import template
 from django.conf import settings
-from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.encoding import filepath_to_uri
 from django.utils.text import Truncator
@@ -22,8 +21,7 @@ def sharing_card(context):
         "Find and book classrooms, training halls and labs for your next course or workshop."
     )
     path = reverse("spaces:home")
-    brand = static("images/eduspace-share.png")
-    image = brand
+    image = None
     space = context.get("space")
     if view == "spaces:list":
         path = reverse("spaces:list")
@@ -42,8 +40,7 @@ def sharing_card(context):
         "title": title,
         "description": description,
         "url": request.build_absolute_uri(path),
-        "image": request.build_absolute_uri(image),
-        "image_alt": "EduSpace" if image == brand else space.display_name,
-        "brand_image": image == brand,
+        "image": request.build_absolute_uri(image) if image else None,
+        "image_alt": space.display_name if image else "",
         "locale": "ar_SA" if arabic else "en_US",
     }

@@ -1,6 +1,7 @@
 """Serve only raster images from the public venue upload directories."""
-from django.conf import settings
-from django.http import FileResponse, Http404
+from django.core.files.storage import default_storage
+from django.http import Http404
+from django.shortcuts import redirect
 from django.urls import re_path
 from django.views.decorators.http import require_safe
 
@@ -9,12 +10,11 @@ from .urls import urlpatterns as site_urls
 
 @require_safe
 def venue_image(request, folder, filename):
-    path = settings.MEDIA_ROOT / "spaces" / folder / filename
-    if not path.is_file() or path.is_symlink():
+    # Keep existing /media/ links working with the private bucket.
+    name = f"spaces/{folder}/{filename}"
+    if not default_storage.exists(name):
         raise Http404
-    response = FileResponse(path.open("rb"))
-    response["Content-Security-Policy"] = "default-src 'none'; sandbox"
-    return response
+    return redirect(default_storage.url(name))
 
 
 urlpatterns = [

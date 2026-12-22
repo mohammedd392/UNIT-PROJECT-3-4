@@ -1,8 +1,9 @@
-"""Settings for a single Railway instance with a persistent volume."""
+"""Railway production settings. Local development uses EduSpace.settings."""
 import os
 import secrets
 from pathlib import Path
 
+import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 
 os.environ["PYTHON_DOTENV_DISABLED"] = "1"
@@ -28,7 +29,32 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
-DATABASES["default"]["NAME"] = data / "db.sqlite3"
+DATABASES = {
+    "default": dj_database_url.parse(
+        os.environ["DATABASE_URL"], conn_max_age=60, conn_health_checks=True
+    )
+}
+if DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
+    raise ImproperlyConfigured("Railway requires a PostgreSQL DATABASE_URL.")
+
+STORAGES = {
+    "default": {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": os.environ["MEDIA_BUCKET"],
+            "access_key": os.environ["MEDIA_ACCESS_KEY_ID"],
+            "secret_key": os.environ["MEDIA_SECRET_ACCESS_KEY"],
+            "region_name": os.environ["MEDIA_REGION"],
+            "endpoint_url": os.environ["MEDIA_ENDPOINT"],
+            "addressing_style": "virtual",
+            "signature_version": "s3v4",
+            "file_overwrite": False,
+            "querystring_auth": True,
+            "querystring_expire": 3600,
+        },
+    },
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
 MEDIA_ROOT = data / "media"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")

@@ -10,12 +10,13 @@ from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Count, Q
-from django.http import HttpResponseBadRequest, JsonResponse
+from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_time
 from django.views.decorators.http import require_POST
+from django.views.decorators.vary import vary_on_headers
 
 from ..bookings.models import Booking
 from ..bookings.utils import upcoming_booking_times
@@ -44,7 +45,12 @@ def set_language(request):
 
 
 # Load six recent venues and homepage statistics
+@vary_on_headers("User-Agent")
 def home(request):
+    # Leave the homepage link clickable without a second preview in Discord.
+    if "discordbot" in request.headers.get("User-Agent", "").lower():
+        return HttpResponse(status=204, headers={"Cache-Control": "no-store"})
+
     featured = Space.objects.filter(is_published=True).select_related("owner")[:6]
     categories = Space.Category.choices
     cities = (

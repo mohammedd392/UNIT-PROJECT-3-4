@@ -22,6 +22,18 @@ class HeadParser(HTMLParser):
 
 @override_settings(SPACE_TRANSLATOR_URL="")
 class SharingTests(TestCase):
+    def test_discord_preview_is_suppressed_only_on_homepage(self):
+        bot = {"HTTP_USER_AGENT": "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)"}
+        for method in (self.client.get, self.client.head):
+            response = method("/?v=4", **bot)
+            self.assertEqual(response.status_code, 204)
+            self.assertEqual(response.content, b"")
+            self.assertEqual(response["Cache-Control"], "no-store")
+        browser = self.client.get("/", HTTP_USER_AGENT="Mozilla/5.0 Discord/1.0")
+        self.assertContains(browser, "EduSpace")
+        self.assertIn("User-Agent", browser["Vary"])
+        self.assertContains(self.client.get("/spaces/", **bot), 'property="og:title"')
+
     def test_public_card_and_icons(self):
         response = self.client.get("/?token=private", secure=True)
         meta = HeadParser(response).meta

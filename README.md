@@ -108,3 +108,15 @@ Use these local accounts to demonstrate the main roles:
 - **Admin:** username `demo_admin` · password `EduSpaceAdmin26!`
 - **Host:** username `demo_owner` · password `EduSpaceDemo26!`
 
+## 🚆 Deploy on Railway
+
+The repository includes Railway configuration for Railpack and a `railway.json` file for compatibility with projects that still use Railway Config as Code. The app applies database migrations, collects static files, and serves Django with Gunicorn when it starts.
+
+Configure these variables in the Railway web service:
+
+- `DJANGO_SECRET_KEY`: a long, private random value.
+- `DJANGO_DEBUG`: `False`.
+- `DATABASE_URL`: reference the PostgreSQL service's connection URL. Leave it unset for local SQLite development.
+
+Railway supplies `RAILWAY_PUBLIC_DOMAIN` for the generated public domain; EduSpace uses it for allowed hosts and CSRF checks. The production database starts empty, so create or load the required accounts and venue records after migrations. Uploaded venue images currently use local media storage; add a persistent volume or object storage before relying on uploads in production.
+

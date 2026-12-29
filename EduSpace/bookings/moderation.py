@@ -3,8 +3,7 @@ from datetime import date
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.core.paginator import Paginator
-from django.db.models import Q, Sum
+from django.db.models import Sum
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 from django.utils import timezone
@@ -18,29 +17,10 @@ from .models import Booking
 @login_required
 @require_GET
 def booking_overview(request):
-    """Show platform-wide booking details to space reviewers only."""
+    """Show platform-wide booking metrics and charts to space reviewers only."""
     if not can_review(request.user):
         raise PermissionDenied
 
-    # Load the booking list with its related records for the admin table.
-    bookings = Booking.objects.select_related(
-        "space", "organizer", "payment"
-    ).order_by("-date", "-start_time", "-created_at")
-    selected_status = request.GET.get("status", "")
-    if selected_status in dict(Booking.Status.choices):
-        bookings = bookings.filter(status=selected_status)
-
-    search_query = request.GET.get("q", "").strip()[:100]
-    if search_query:
-        bookings = bookings.filter(
-            Q(space__name__icontains=search_query)
-            | Q(organizer__username__icontains=search_query)
-            | Q(organizer__first_name__icontains=search_query)
-            | Q(organizer__last_name__icontains=search_query)
-            | Q(organizer__email__icontains=search_query)
-        )
-
-    page = Paginator(bookings, 20).get_page(request.GET.get("page"))
     # Build monthly booking counts for the current month and five preceding months.
     today = timezone.localdate()
     month_starts = []
@@ -105,10 +85,6 @@ def booking_overview(request):
         request,
         "bookings/admin_bookings.html",
         {
-            "page": page,
-            "statuses": Booking.Status.choices,
-            "selected_status": selected_status,
-            "search_query": search_query,
             "booking_count": Booking.objects.count(),
             "pending_count": Booking.objects.filter(status=Booking.Status.PENDING).count(),
             "approved_count": Booking.objects.filter(status=Booking.Status.APPROVED).count(),

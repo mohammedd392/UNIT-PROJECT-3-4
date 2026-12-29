@@ -17,9 +17,13 @@ if load_dotenv:
 # Runtime settings and allowed hosts
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-only-change-this-before-deployment")
 DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() == "true"
+railway_domain = os.getenv("RAILWAY_PUBLIC_DOMAIN", "").strip()
+default_allowed_hosts = "127.0.0.1,localhost"
+if railway_domain:
+    default_allowed_hosts += f",{railway_domain}"
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.getenv("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+    for host in os.getenv("DJANGO_ALLOWED_HOSTS", default_allowed_hosts).split(",")
     if host.strip()
 ]
 
@@ -41,6 +45,7 @@ INSTALLED_APPS = [
 # Session, language, and authentication middleware
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "EduSpace.spaces.middleware.LanguagePreferenceMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -70,13 +75,21 @@ TEMPLATES = [
 WSGI_APPLICATION = "EduSpace.wsgi.application"
 ASGI_APPLICATION = "EduSpace.asgi.application"
 
-# Local database
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": EDUSPACE_DIR / "db.sqlite3",
+# Use Railway PostgreSQL when DATABASE_URL is set; keep SQLite for local development.
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+if DATABASE_URL:
+    import dj_database_url
+
+    DATABASES = {
+        "default": dj_database_url.parse(DATABASE_URL, conn_max_age=600)
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": EDUSPACE_DIR / "db.sqlite3",
+        }
+    }
 
 # Password validation rules
 AUTH_PASSWORD_VALIDATORS = [
@@ -103,9 +116,24 @@ USE_TZ = True
 # Static stylesheets and scripts
 STATIC_URL = "/static/"
 STATIC_ROOT = EDUSPACE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    },
+}
 # Storage for uploaded venue images
 MEDIA_URL = "/media/"
 MEDIA_ROOT = EDUSPACE_DIR / "media"
+
+# Railway terminates HTTPS at its proxy.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+csrf_trusted_origins = os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "").strip()
+if not csrf_trusted_origins and railway_domain:
+    csrf_trusted_origins = f"https://{railway_domain}"
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip() for origin in csrf_trusted_origins.split(",") if origin.strip()
+]
 
 # Login, logout, and protected page redirects
 LOGIN_URL = "accounts:login"

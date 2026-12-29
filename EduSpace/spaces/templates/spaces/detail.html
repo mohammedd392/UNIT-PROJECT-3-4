@@ -304,9 +304,20 @@
                 </span>
                 {% endif %}
             </div>
-            {% if space.maps_link %}
-                <a class="btn btn-outline-primary" href="{{ space.maps_link }}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
-            {% endif %}
+            <section class="detail-section space-map-section" aria-labelledby="space-map-title">
+                <h2 id="space-map-title">Location</h2>
+                <div class="space-map-frame">
+                    <iframe
+                        src="https://maps.google.com/maps?q={{ space.address|urlencode }}%2C%20{{ space.district|urlencode }}%2C%20{{ space.city|urlencode }}&amp;output=embed"
+                        title="Map showing {{ space.display_name }}"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        allowfullscreen></iframe>
+                </div>
+                {% if space.maps_link %}
+                    <a class="btn btn-outline-primary mt-3" href="{{ space.maps_link }}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+                {% endif %}
+            </section>
             <div class="detail-section">
                 <h2>About this space</h2>
                 <p class="detail-description">{{ space.display_description|linebreaksbr }}</p>

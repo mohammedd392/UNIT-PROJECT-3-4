@@ -1,13 +1,13 @@
 {% extends "spaces/base.html" %}
-{% block title %}All bookings | EduSpace{% endblock %}
+{% block title %}{% if request.LANGUAGE_CODE == 'ar' %}لوحة الإدارة{% else %}Dashboard{% endif %} | EduSpace{% endblock %}
 {% block content %}
     <header class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
         <div>
             <span class="eyebrow eyebrow-muted d-inline-flex align-items-center gap-2">
-                <i class="bi bi-shield-check"></i> Admin dashboard
+                <i class="bi bi-shield-check"></i> {% if request.LANGUAGE_CODE == 'ar' %}لوحة الإدارة{% else %}Dashboard{% endif %}
             </span>
-            <h1>All bookings</h1>
-            <p>Review renters, spaces, schedules, attendance, and payment status across EduSpace.</p>
+            <h1>{% if request.LANGUAGE_CODE == 'ar' %}لوحة الإدارة{% else %}Dashboard{% endif %}</h1>
+            <p>Track bookings, payments, spaces, and platform activity at a glance.</p>
         </div>
         <a class="btn btn-outline-primary" href="{% url 'spaces:space_reviews' %}">
             <i class="bi bi-buildings"></i> Space approvals
@@ -131,93 +131,4 @@
         </article>
     </section>
 
-    <form class="request-card row g-3 align-items-end mb-4" method="get">
-        <div class="col-12 col-lg-6">
-            <label class="form-label" for="booking-search">Search renter or space</label>
-            <input class="form-control"
-                   id="booking-search"
-                   type="search"
-                   name="q"
-                   value="{{ search_query }}"
-                   placeholder="Name, email, username, or space">
-        </div>
-        <div class="col-8 col-lg-4">
-            <label class="form-label" for="booking-status">Booking status</label>
-            <select class="form-select" id="booking-status" name="status">
-                <option value="">All statuses</option>
-                {% for value, label in statuses %}
-                    <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="col-4 col-lg-2 d-grid">
-            <button class="btn btn-primary" type="submit">Filter</button>
-        </div>
-    </form>
-
-    <div class="table-responsive request-card p-0">
-        <table class="table table-hover align-middle mb-0">
-            <thead>
-                <tr>
-                    <th scope="col">Renter</th>
-                    <th scope="col">Space</th>
-                    <th scope="col">Booking date and time</th>
-                    <th scope="col">Activity and attendees</th>
-                    <th scope="col">Payment</th>
-                    <th scope="col">Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for booking in page %}
-                    <tr>
-                        <td>
-                            <strong><bdi translate="no">{{ booking.organizer.get_full_name|default:booking.organizer.username }}</bdi></strong>
-                            <small class="d-block text-body-secondary"><bdi translate="no">{{ booking.organizer.email|default:"—" }}</bdi></small>
-                            <small class="d-block text-body-secondary">@<bdi translate="no">{{ booking.organizer.username }}</bdi></small>
-                        </td>
-                        <td>
-                            <strong>{{ booking.space.display_name }}</strong>
-                            <small class="d-block text-body-secondary">{{ booking.space.city }}{% if booking.space.district %} · {{ booking.space.district }}{% endif %}</small>
-                        </td>
-                        <td>
-                            <time dir="ltr">{{ booking.date|date:"Y/m/d" }}</time>
-                            <bdi class="d-block" dir="ltr">{{ booking.start_time|time:"H:i" }}–{{ booking.end_time|time:"H:i" }}</bdi>
-                        </td>
-                        <td>
-                            <span>{{ booking.get_activity_display }}</span>
-                            <small class="d-block text-body-secondary">{{ booking.attendees }} attendees</small>
-                            {% if booking.notes %}<small class="d-block text-body-secondary">{{ booking.notes }}</small>{% endif %}
-                        </td>
-                        <td>
-                            {% if booking.payment %}
-                                <strong>{{ booking.payment.amount|floatformat:2 }} {{ booking.payment.currency }}</strong>
-                                <small class="d-block text-body-secondary">{{ booking.payment.get_status_display }}</small>
-                            {% else %}
-                                <span class="text-body-secondary">No payment record</span>
-                            {% endif %}
-                        </td>
-                        <td><span class="status-pill status-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
-                    </tr>
-                {% empty %}
-                    <tr>
-                        <td colspan="6">
-                            <div class="empty-state text-center">
-                                <i class="bi bi-calendar2-x"></i>
-                                <h2 class="h5">No bookings found</h2>
-                                <p>Try changing the search or status filter.</p>
-                            </div>
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-
-    {% if page.has_other_pages %}
-        <nav class="d-flex justify-content-center align-items-center gap-3 my-4" aria-label="Booking pages">
-            {% if page.has_previous %}<a class="btn btn-outline-secondary" href="?page={{ page.previous_page_number }}&amp;q={{ search_query|urlencode }}&amp;status={{ selected_status|urlencode }}">Previous page</a>{% endif %}
-            <bdi>{{ page.number }} / {{ page.paginator.num_pages }}</bdi>
-            {% if page.has_next %}<a class="btn btn-outline-secondary" href="?page={{ page.next_page_number }}&amp;q={{ search_query|urlencode }}&amp;status={{ selected_status|urlencode }}">Next page</a>{% endif %}
-        </nav>
-    {% endif %}
 {% endblock %}

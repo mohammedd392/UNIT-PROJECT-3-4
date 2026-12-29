@@ -405,7 +405,7 @@ def owner_dashboard(request):
             payment__status__in=[Payment.Status.PAID, Payment.Status.PARTIAL],
         )
         .select_related("space", "organizer", "payment")
-        .order_by("date", "start_time")[:8]
+        .order_by("-created_at", "-pk")[:8]
     )
     return render(
         request,

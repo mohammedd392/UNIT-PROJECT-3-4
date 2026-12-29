@@ -3,7 +3,7 @@
 {% block content %}
     <header class="page-heading">
         <div>
-            <span class="eyebrow eyebrow-muted d-inline-flex align-items-center"><i class="bi bi-shield-check"></i> Admin dashboard</span>
+            <span class="eyebrow eyebrow-muted d-inline-flex align-items-center"><i class="bi bi-shield-check"></i> {% if request.LANGUAGE_CODE == 'ar' %}لوحة الإدارة{% else %}Dashboard{% endif %}</span>
             <h1>All spaces</h1>
             <p>Review and manage every space on the platform.</p>
         </div>

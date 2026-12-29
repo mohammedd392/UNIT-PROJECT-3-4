@@ -130,7 +130,7 @@ def booking_check_in(request, pk):
 def my_bookings(request):
     bookings = Booking.objects.filter(organizer=request.user).select_related(
         "space", "space__owner"
-    )
+    ).order_by("-created_at", "-pk")
     payments = {
         payment.booking_id: payment
         for payment in Payment.objects.filter(booking__in=bookings)
@@ -149,7 +149,7 @@ def owner_bookings(request):
     bookings = (
         Booking.objects.filter(space__owner=request.user)
         .select_related("space", "organizer", "check_in", "payment")
-        .order_by("date", "start_time")
+        .order_by("-created_at", "-pk")
     )
     selected_space = None
     space_id = request.GET.get("space", "")

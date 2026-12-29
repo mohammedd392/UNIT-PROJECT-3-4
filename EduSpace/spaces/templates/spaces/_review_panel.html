@@ -1,6 +1,6 @@
 {% load i18n %}
 <section class="availability-section" dir="{{ request.LANGUAGE_CODE|language_bidi|yesno:'rtl,ltr' }}">
-    <span class="eyebrow eyebrow-muted d-inline-flex align-items-center">Admin dashboard</span>
+    <span class="eyebrow eyebrow-muted d-inline-flex align-items-center">{% if request.LANGUAGE_CODE == 'ar' %}لوحة الإدارة{% else %}Dashboard{% endif %}</span>
     <h2 class="h4 mb-3">Review submission</h2>
     <dl>
         <dt>Space owner</dt>

@@ -100,7 +100,7 @@ def my_account(request):
         "pending_count": bookings.filter(status=Booking.Status.PENDING).count(),
         "review_count": reviews.count(),
         "payment_count": payments.count(),
-        "recent_bookings": bookings.order_by("-date", "-start_time", "-created_at")[:6],
+        "recent_bookings": bookings.order_by("-created_at", "-pk")[:6],
         "recent_payments": payments[:6],
         "recent_reviews": reviews.order_by("-updated_at")[:6],
     }
